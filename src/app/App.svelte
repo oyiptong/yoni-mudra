@@ -1,0 +1,190 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { params, presets, updateParams, defaultParams } from '../state/params';
+  import { autoState, stopAutoMode, triggerPreset, startAutoMode } from '../state/automode';
+  import { startVisualization, type VisualizationHandle } from '../lib/render/threeScene';
+
+  let canvasEl: HTMLCanvasElement;
+  let showHud = true;
+  let handle: VisualizationHandle | null = null;
+  const toNumber = (event: Event) =>
+    parseFloat((event.currentTarget as HTMLInputElement).value);
+
+  onMount(() => {
+    const init = async () => {
+      handle = await startVisualization(canvasEl, params);
+      console.log('[app] visualization started');
+    };
+    init();
+
+    return () => {
+      stopAutoMode();
+      handle?.dispose();
+    };
+  });
+
+  const onKey = (event: KeyboardEvent) => {
+    if (event.key.toLowerCase() === 'm') {
+      showHud = !showHud;
+      console.log('[app] toggle HUD via M', { showHud });
+    }
+  };
+
+  const onAutoClick = () => {
+    if ($autoState.enabled) {
+      console.log('[app] stop auto mode click');
+      stopAutoMode();
+    } else {
+      console.log('[app] start auto mode click');
+      startAutoMode(params);
+    }
+  };
+
+</script>
+
+<svelte:window on:keydown={onKey} />
+
+<div class="app-shell">
+  <canvas bind:this={canvasEl} aria-label="yoni mudra visualization"></canvas>
+
+  {#if showHud}
+    <div class="hud">
+      <h1>Yoni Mudra</h1>
+      <small>Press M to toggle panel — all effects run client-side</small>
+
+      <div class="row" style="margin-bottom: 0.75rem">
+        {#each Object.keys(presets) as name}
+          <button class="secondary" on:click={() => triggerPreset(name)}>{name}</button>
+        {/each}
+      </div>
+
+      <div class="control">
+        <label for="starIntensity">Star intensity</label>
+        <input
+          id="starIntensity"
+          type="range"
+          min="0.4"
+          max="1.6"
+          step="0.01"
+          value={$params.starIntensity}
+          on:input={(e) => updateParams({ starIntensity: toNumber(e) })}
+        />
+      </div>
+      <div class="control">
+        <label for="starSize">Star size</label>
+        <input
+          id="starSize"
+          type="range"
+          min="0.15"
+          max="0.65"
+          step="0.01"
+          value={$params.starSize}
+          on:input={(e) => updateParams({ starSize: toNumber(e) })}
+        />
+      </div>
+      <div class="control">
+        <label for="starPulse">Rays + pulse</label>
+        <input
+          id="starPulse"
+          type="range"
+          min="0.2"
+          max="1.4"
+          step="0.01"
+          value={$params.starPulse}
+          on:input={(e) => updateParams({ starPulse: toNumber(e) })}
+        />
+      </div>
+      <div class="control">
+        <label for="ringIntensity">Ring intensity</label>
+        <input
+          id="ringIntensity"
+          type="range"
+          min="0.1"
+          max="1.6"
+          step="0.01"
+          value={$params.ringIntensity}
+          on:input={(e) => updateParams({ ringIntensity: toNumber(e) })}
+        />
+      </div>
+      <div class="control">
+        <label for="ringWidth">Ring width</label>
+        <input
+          id="ringWidth"
+          type="range"
+          min="0.08"
+          max="0.4"
+          step="0.01"
+          value={$params.ringWidth}
+          on:input={(e) => updateParams({ ringWidth: toNumber(e) })}
+        />
+      </div>
+      <div class="control">
+        <label for="ringPatchiness">Patchiness</label>
+        <input
+          id="ringPatchiness"
+          type="range"
+          min="0.0"
+          max="1.2"
+          step="0.01"
+          value={$params.ringPatchiness}
+          on:input={(e) => updateParams({ ringPatchiness: toNumber(e) })}
+        />
+      </div>
+      <div class="control">
+        <label for="tunnelSpeed">Tunnel flow</label>
+        <input
+          id="tunnelSpeed"
+          type="range"
+          min="0.2"
+          max="1.2"
+          step="0.01"
+          value={$params.tunnelSpeed}
+          on:input={(e) => updateParams({ tunnelSpeed: toNumber(e) })}
+        />
+      </div>
+      <div class="control">
+        <label for="blueDepth">Blue depth</label>
+        <input
+          id="blueDepth"
+          type="range"
+          min="0.2"
+          max="1.6"
+          step="0.01"
+          value={$params.blueDepth}
+          on:input={(e) => updateParams({ blueDepth: toNumber(e) })}
+        />
+      </div>
+      <div class="control">
+        <label for="autoRotateSpeed">Camera drift</label>
+        <input
+          id="autoRotateSpeed"
+          type="range"
+          min="0.0"
+          max="1.4"
+          step="0.01"
+          value={$params.autoRotateSpeed}
+          on:input={(e) => updateParams({ autoRotateSpeed: toNumber(e) })}
+        />
+      </div>
+
+      <div class="row" style="margin-top: 0.5rem">
+        <button on:click={onAutoClick}>
+          {$autoState.enabled ? 'Stop auto' : 'Start auto mode'}
+        </button>
+        <button class="secondary" on:click={() => params.set({ ...defaultParams })}>Reset</button>
+      </div>
+
+      {#if $autoState.enabled}
+        <div class="control" style="margin-top: 0.5rem">
+          <span class="label">Auto progress</span>
+          <div class="pill">
+            {$autoState.currentPreset} → {$autoState.nextPreset} —
+            {Math.round($autoState.progress * 100)}%
+          </div>
+        </div>
+      {/if}
+    </div>
+  {/if}
+
+  <div class="floating-hint">Press M to toggle controls</div>
+</div>
