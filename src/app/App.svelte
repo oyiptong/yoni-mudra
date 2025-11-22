@@ -7,10 +7,33 @@
   let canvasEl: HTMLCanvasElement;
   let showHud = true;
   let handle: VisualizationHandle | null = null;
+  let paramsUnsub: (() => void) | null = null;
   const toNumber = (event: Event) =>
     parseFloat((event.currentTarget as HTMLInputElement).value);
 
+  const STORAGE_KEY = 'yoni-mudra-params';
+
   onMount(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          params.set({ ...defaultParams, ...parsed });
+        }
+      }
+    } catch (err) {
+      console.warn('[app] failed to load persisted params', err);
+    }
+
+    paramsUnsub = params.subscribe((p) => {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
+      } catch (err) {
+        console.warn('[app] failed to persist params', err);
+      }
+    });
+
     const init = async () => {
       handle = await startVisualization(canvasEl, params);
       console.log('[app] visualization started');
@@ -18,6 +41,7 @@
     init();
 
     return () => {
+      paramsUnsub?.();
       stopAutoMode();
       handle?.dispose();
     };
@@ -95,6 +119,41 @@
         />
       </div>
       <div class="control">
+        <label for="enableRays">Rays</label>
+        <input
+          id="enableRays"
+          type="checkbox"
+          checked={$params.enableRays}
+          on:change={(e) => updateParams({ enableRays: e.currentTarget.checked })}
+        />
+      </div>
+      {#if $params.enableRays}
+      <div class="control">
+        <label for="raySize">Ray size</label>
+        <input
+          id="raySize"
+          type="range"
+          min="0.0"
+          max="1.0"
+          step="0.01"
+          value={$params.raySize}
+          on:input={(e) => updateParams({ raySize: toNumber(e) })}
+        />
+      </div>
+    {/if}
+    <div class="control">
+      <label for="eyeScale">Eye size</label>
+      <input
+        id="eyeScale"
+        type="range"
+        min="0.6"
+        max="1.4"
+        step="0.01"
+        value={$params.eyeScale}
+        on:input={(e) => updateParams({ eyeScale: toNumber(e) })}
+      />
+    </div>
+      <div class="control">
         <label for="ringIntensity">Ring intensity</label>
         <input
           id="ringIntensity"
@@ -131,15 +190,15 @@
         />
       </div>
       <div class="control">
-        <label for="tunnelSpeed">Tunnel flow</label>
+        <label for="tunnelStrength">Tunnel strength</label>
         <input
-          id="tunnelSpeed"
+          id="tunnelStrength"
           type="range"
-          min="0.2"
+          min="0.0"
           max="1.2"
           step="0.01"
-          value={$params.tunnelSpeed}
-          on:input={(e) => updateParams({ tunnelSpeed: toNumber(e) })}
+          value={$params.tunnelStrength}
+          on:input={(e) => updateParams({ tunnelStrength: toNumber(e) })}
         />
       </div>
       <div class="control">
@@ -155,15 +214,51 @@
         />
       </div>
       <div class="control">
-        <label for="autoRotateSpeed">Camera drift</label>
+        <label for="bluePatchiness">Blue patchiness</label>
         <input
-          id="autoRotateSpeed"
+          id="bluePatchiness"
           type="range"
           min="0.0"
+          max="1.0"
+          step="0.01"
+          value={$params.bluePatchiness}
+          on:input={(e) => updateParams({ bluePatchiness: toNumber(e) })}
+        />
+      </div>
+      <div class="control">
+        <label for="blueDiameter">Blue diameter</label>
+        <input
+          id="blueDiameter"
+          type="range"
+          min="0.6"
           max="1.4"
           step="0.01"
-          value={$params.autoRotateSpeed}
-          on:input={(e) => updateParams({ autoRotateSpeed: toNumber(e) })}
+          value={$params.blueDiameter}
+          on:input={(e) => updateParams({ blueDiameter: toNumber(e) })}
+        />
+      </div>
+      <div class="control">
+        <label for="starSpeed">Starfield motion</label>
+        <input
+          id="starSpeed"
+          type="range"
+          min="0.0"
+          max="0.05"
+          step="0.0005"
+          value={$params.starSpeed}
+          on:input={(e) => updateParams({ starSpeed: toNumber(e) })}
+        />
+      </div>
+      <div class="control">
+        <label for="starDensity">Starfield density</label>
+        <input
+          id="starDensity"
+          type="range"
+          min="4000"
+          max="40000"
+          step="1000"
+          value={$params.starDensity}
+          on:input={(e) => updateParams({ starDensity: toNumber(e) })}
         />
       </div>
 

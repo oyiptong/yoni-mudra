@@ -31,6 +31,11 @@ body {
 
 canvas {
   display: block;
+  position: absolute;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  cursor: grab;
 }
 
 .hud {
@@ -78,6 +83,10 @@ canvas {
   flex: 1;
   font-size: 0.9rem;
   color: #cdd7ff;
+}
+
+.control input[type='checkbox'] {
+  width: auto;
 }
 
 .control input[type='range'] {
