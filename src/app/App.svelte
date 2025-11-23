@@ -203,8 +203,8 @@
           id="tunnelStrength"
           type="range"
           min="0.0"
-          max="1.2"
-          step="0.01"
+          max="0.04"
+          step="0.001"
           value={$params.tunnelStrength}
           on:input={(e) => updateParams({ tunnelStrength: toNumber(e) })}
         />

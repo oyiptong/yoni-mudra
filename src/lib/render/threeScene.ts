@@ -96,8 +96,12 @@ void main() {
   vec3 ringColor = vec3(0.95, 0.72, 0.25) * ringMask * ringIntensity;
 
   // Tunnel
-  float wave = fract(r * tunnelFrequency - time * tunnelSpeed);
-  float tunnelBand = smoothstep(0.02, 0.0, abs(wave - 0.5));
+  float ringIdx = floor(r * tunnelFrequency);
+  float ringShape = noise(vec2(ringIdx * 1.3, time * 0.25)) * 0.12;
+  float radialJitter = ringShape * 0.08;
+  float wave = fract(r * tunnelFrequency - time * tunnelSpeed + radialJitter);
+  float ringWidth = 0.02 + ringShape * 0.05;
+  float tunnelBand = smoothstep(ringWidth + 0.01, 0.0, abs(wave - 0.5));
   float tunnelGlow = pow(max(0.0, 1.0 - r * 1.5), 2.5);
   float tunnelAmt = (tunnelBand + tunnelGlow * 0.4) * tunnelStrength;
   vec3 tunnelColor = vec3(0.2, 0.5, 1.0) * tunnelAmt;

@@ -49,7 +49,7 @@ export const defaultParams: VisualizationParams = {
   ringPatchiness: 0.6,
   tunnelFrequency: 8.0,
   tunnelSpeed: 0.45,
-  tunnelStrength: 0.0,
+  tunnelStrength: 0.01,
   exposure: 1.2,
   glowLevel: 0.8
 };
@@ -85,7 +85,7 @@ export const presets: Record<string, VisualizationParams> = {
     ringPatchiness: 0.72,
     tunnelFrequency: 10.0,
     tunnelSpeed: 0.6,
-    tunnelStrength: 0,
+    tunnelStrength: 0.008,
     hueShift: 0.35
   },
   deep: {
@@ -95,7 +95,7 @@ export const presets: Record<string, VisualizationParams> = {
     starSize: 0.3,
     ringWidth: 0.28,
     ringIntensity: 0.9,
-    tunnelStrength: 0,
+    tunnelStrength: 0.012,
     hueShift: 0.12,
     raySize: 0.7,
     eyeScale: 1.25,
@@ -117,7 +117,7 @@ export const presets: Record<string, VisualizationParams> = {
     eyeScale: 1.5,
     tunnelFrequency: 12.0,
     tunnelSpeed: 0.5,
-    tunnelStrength: 0,
+    tunnelStrength: 0.006,
     bluePatchiness: 0.35,
     blueDiameter: 0.95,
     starDensity: 5000,
