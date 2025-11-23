@@ -1,7 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { params, updateParams, defaultParams } from '../state/params';
-  import { stopAutoMode } from '../state/automode';
   import { startVisualization, type VisualizationHandle } from '../lib/render/threeScene';
 
   let canvasEl: HTMLCanvasElement;
@@ -235,7 +234,6 @@
 
     return () => {
       paramsUnsub?.();
-      stopAutoMode();
       handle?.dispose();
     };
   });
