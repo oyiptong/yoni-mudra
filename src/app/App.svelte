@@ -1,13 +1,16 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { params, presets, updateParams, defaultParams } from '../state/params';
-  import { autoState, stopAutoMode, triggerPreset, startAutoMode } from '../state/automode';
+  import { params, updateParams, defaultParams } from '../state/params';
+  import { stopAutoMode } from '../state/automode';
   import { startVisualization, type VisualizationHandle } from '../lib/render/threeScene';
 
   let canvasEl: HTMLCanvasElement;
   let showHud = true;
   let handle: VisualizationHandle | null = null;
   let paramsUnsub: (() => void) | null = null;
+  let presetName = '';
+  let savedPresets: { name: string; params: typeof defaultParams }[] = [];
+  let selectedPreset = '';
   const toNumber = (event: Event) =>
     parseFloat((event.currentTarget as HTMLInputElement).value);
   // Eye size slider maps 0–100 to an eyeScale that uses the min viewport dimension.
@@ -20,6 +23,7 @@
     eyeScaleMin + (eyeScaleMax - eyeScaleMin) * (Math.min(100, Math.max(0, p)) / 100);
 
   const STORAGE_KEY = 'yoni-mudra-params';
+  const PRESETS_KEY = 'yoni-mudra-saved-presets';
 
   onMount(() => {
     try {
@@ -28,6 +32,13 @@
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object') {
           params.set({ ...defaultParams, ...parsed });
+        }
+      }
+      const rawPresets = localStorage.getItem(PRESETS_KEY);
+      if (rawPresets) {
+        const parsed = JSON.parse(rawPresets);
+        if (Array.isArray(parsed)) {
+          savedPresets = parsed;
         }
       }
     } catch (err) {
@@ -62,13 +73,41 @@
     }
   };
 
-  const onAutoClick = () => {
-    if ($autoState.enabled) {
-      console.log('[app] stop auto mode click');
-      stopAutoMode();
-    } else {
-      console.log('[app] start auto mode click');
-      startAutoMode(params);
+  const savePreset = () => {
+    if (!presetName.trim()) return;
+    const next = savedPresets.filter((p) => p.name !== presetName.trim());
+    next.push({ name: presetName.trim(), params: $params });
+    savedPresets = next;
+    try {
+      localStorage.setItem(PRESETS_KEY, JSON.stringify(savedPresets));
+    } catch (err) {
+      console.warn('[app] failed to persist presets', err);
+    }
+  };
+
+  const loadPreset = (name: string) => {
+    const found = savedPresets.find((p) => p.name === name);
+    if (found) {
+      params.set({ ...found.params });
+    }
+  };
+
+  const handlePresetSelect = (event: Event) => {
+    const value = (event.currentTarget as HTMLSelectElement).value;
+    selectedPreset = value;
+    if (value) {
+      loadPreset(value);
+    }
+  };
+
+  const deletePreset = (name: string) => {
+    if (!name) return;
+    savedPresets = savedPresets.filter((p) => p.name !== name);
+    selectedPreset = '';
+    try {
+      localStorage.setItem(PRESETS_KEY, JSON.stringify(savedPresets));
+    } catch (err) {
+      console.warn('[app] failed to persist presets', err);
     }
   };
 
@@ -84,10 +123,30 @@
       <h1>Yoni Mudra</h1>
       <small>Press M to toggle panel — all effects run client-side</small>
 
-      <div class="row" style="margin-bottom: 0.75rem">
-        {#each Object.keys(presets) as name}
-          <button class="secondary" on:click={() => triggerPreset(name)}>{name}</button>
-        {/each}
+      <div class="row" style="margin-bottom: 0.75rem; gap: 0.5rem; flex-wrap: wrap;">
+        <input
+          type="text"
+          placeholder="Preset name"
+          value={presetName}
+          on:input={(e) => (presetName = e.currentTarget.value)}
+          style="flex:2; min-width: 140px;"
+        />
+        <button class="secondary" on:click={savePreset}>Save preset</button>
+        {#if savedPresets.length}
+          <select
+            bind:value={selectedPreset}
+            on:change={handlePresetSelect}
+            style="flex:2; min-width: 140px;"
+          >
+            <option value="">Load preset</option>
+            {#each savedPresets as p}
+              <option value={p.name}>{p.name}</option>
+            {/each}
+          </select>
+          <button class="secondary" on:click={() => deletePreset(selectedPreset)} disabled={!selectedPreset}>
+            Delete
+          </button>
+        {/if}
       </div>
 
       <div class="control">
@@ -251,8 +310,8 @@
           id="starSpeed"
           type="range"
           min="0.0"
-          max="0.05"
-          step="0.0005"
+          max="0.001"
+          step="0.0001"
           value={$params.starSpeed}
           on:input={(e) => updateParams({ starSpeed: toNumber(e) })}
         />
@@ -271,21 +330,8 @@
       </div>
 
       <div class="row" style="margin-top: 0.5rem">
-        <button on:click={onAutoClick}>
-          {$autoState.enabled ? 'Stop auto' : 'Start auto mode'}
-        </button>
         <button class="secondary" on:click={() => params.set({ ...defaultParams })}>Reset</button>
       </div>
-
-      {#if $autoState.enabled}
-        <div class="control" style="margin-top: 0.5rem">
-          <span class="label">Auto progress</span>
-          <div class="pill">
-            {$autoState.currentPreset} → {$autoState.nextPreset} —
-            {Math.round($autoState.progress * 100)}%
-          </div>
-        </div>
-      {/if}
     </div>
   {/if}
 

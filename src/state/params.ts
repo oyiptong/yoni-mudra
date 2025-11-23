@@ -37,7 +37,7 @@ export const defaultParams: VisualizationParams = {
   raySize: 0.8,
   eyeScale: 1.4,
   starDensity: 4000,
-  starSpeed: 0.01,
+  starSpeed: 0.0003,
   hueShift: 0.2,
   blueDepth: 1.15,
   blueNoiseScale: 4.2,
