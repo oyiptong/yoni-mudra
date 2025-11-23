@@ -10,6 +10,14 @@
   let paramsUnsub: (() => void) | null = null;
   const toNumber = (event: Event) =>
     parseFloat((event.currentTarget as HTMLInputElement).value);
+  // Eye size slider maps 0–100 to an eyeScale that uses the min viewport dimension.
+  // At 100, the outer gold ring (~0.6 radius in shader space) spans ~90% of the viewport.
+  const eyeScaleMin = 0.3;
+  const eyeScaleMax = 2.4;
+  const eyeScaleToPercent = (s: number) =>
+    Math.min(100, Math.max(0, ((s - eyeScaleMin) / (eyeScaleMax - eyeScaleMin)) * 100));
+  const percentToEyeScale = (p: number) =>
+    eyeScaleMin + (eyeScaleMax - eyeScaleMin) * (Math.min(100, Math.max(0, p)) / 100);
 
   const STORAGE_KEY = 'yoni-mudra-params';
 
@@ -95,18 +103,6 @@
         />
       </div>
       <div class="control">
-        <label for="starSize">Star size</label>
-        <input
-          id="starSize"
-          type="range"
-          min="0.15"
-          max="0.65"
-          step="0.01"
-          value={$params.starSize}
-          on:input={(e) => updateParams({ starSize: toNumber(e) })}
-        />
-      </div>
-      <div class="control">
         <label for="starPulse">Rays + pulse</label>
         <input
           id="starPulse"
@@ -129,6 +125,18 @@
       </div>
       {#if $params.enableRays}
       <div class="control">
+        <label for="starRays">Number of rays</label>
+        <input
+          id="starRays"
+          type="range"
+          min="0.0"
+          max="1.5"
+          step="0.01"
+          value={$params.starRays}
+          on:input={(e) => updateParams({ starRays: toNumber(e) })}
+        />
+      </div>
+      <div class="control">
         <label for="raySize">Ray size</label>
         <input
           id="raySize"
@@ -140,17 +148,17 @@
           on:input={(e) => updateParams({ raySize: toNumber(e) })}
         />
       </div>
-    {/if}
+      {/if}
     <div class="control">
       <label for="eyeScale">Eye size</label>
       <input
         id="eyeScale"
         type="range"
-        min="0.6"
-        max="1.4"
-        step="0.01"
-        value={$params.eyeScale}
-        on:input={(e) => updateParams({ eyeScale: toNumber(e) })}
+        min="0"
+        max="100"
+        step="1"
+        value={eyeScaleToPercent($params.eyeScale)}
+        on:input={(e) => updateParams({ eyeScale: percentToEyeScale(toNumber(e)) })}
       />
     </div>
       <div class="control">
