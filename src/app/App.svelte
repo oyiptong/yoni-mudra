@@ -9,8 +9,12 @@
   let handle: VisualizationHandle | null = null;
   let paramsUnsub: (() => void) | null = null;
   let presetName = '';
+  let presetNameInput: HTMLInputElement;
   let savedPresets: { name: string; params: typeof defaultParams }[] = [];
   let selectedPreset = '';
+  let importInput: HTMLInputElement;
+  let hasStoredParams = false;
+  let presetOptions: { name: string; params: typeof defaultParams }[] = [];
   const toNumber = (event: Event) =>
     parseFloat((event.currentTarget as HTMLInputElement).value);
   // Eye size slider maps 0–100 to an eyeScale that uses the min viewport dimension.
@@ -24,6 +28,127 @@
 
   const STORAGE_KEY = 'yoni-mudra-params';
   const PRESETS_KEY = 'yoni-mudra-saved-presets';
+  const OFFSET_STORAGE_KEY = 'yoni-mudra-view-offset';
+
+  const HARDCODED_CONFIG = {
+    params: {
+      starSize: 0.15,
+      starIntensity: 0.4,
+      starRays: 1.5,
+      starPulse: 0.2,
+      streakStrength: 0.35,
+      enableRays: true,
+      raySize: 0,
+      eyeScale: 1.833,
+      starDensity: 29000,
+      starSpeed: 0.0001,
+      hueShift: 0.2,
+      blueDepth: 1.6,
+      blueNoiseScale: 4.2,
+      bluePatchiness: 0.034,
+      ringRadius: 0.38,
+      ringWidth: 0.12,
+      ringIntensity: 0.8,
+      ringPatchiness: 0.26,
+      tunnelFrequency: 8,
+      tunnelSpeed: 0.45,
+      tunnelStrength: 0.012,
+      exposure: 1.2,
+      glowLevel: 0.8,
+      colorSaturation: 1
+    },
+    presets: [
+      {
+        name: 'everyday',
+        params: {
+          starSize: 0.15,
+          starIntensity: 0.4,
+          starRays: 1.5,
+          starPulse: 0.2,
+          streakStrength: 0.35,
+          enableRays: true,
+          raySize: 0,
+          eyeScale: 1.833,
+          starDensity: 29000,
+          starSpeed: 0.0001,
+          hueShift: 0.2,
+          blueDepth: 1.6,
+          blueNoiseScale: 4.2,
+          bluePatchiness: 0.034,
+          ringRadius: 0.38,
+          ringWidth: 0.12,
+          ringIntensity: 0.8,
+          ringPatchiness: 0.26,
+          tunnelFrequency: 8,
+          tunnelSpeed: 0.45,
+          tunnelStrength: 0.012,
+          exposure: 1.2,
+          glowLevel: 0.8,
+          colorSaturation: 1
+        }
+      }
+    ],
+    viewOffset: {
+      x: -1.5896400562817234,
+      y: -0.9921336734274022
+    }
+  };
+
+  const cleanParams = (raw: Record<string, unknown> | null | undefined): typeof defaultParams => {
+    const base = { ...defaultParams };
+    if (raw && typeof raw === 'object') {
+      (Object.keys(base) as (keyof typeof defaultParams)[]).forEach((key) => {
+        const value = raw[key as string];
+        if (typeof base[key] === 'number' && typeof value === 'number') {
+          base[key] = value as any;
+        }
+        if (typeof base[key] === 'boolean' && typeof value === 'boolean') {
+          base[key] = value as any;
+        }
+      });
+    }
+    return base;
+  };
+
+  const defaultConfigParams = cleanParams(HARDCODED_CONFIG.params);
+  const configPresets: { name: string; params: typeof defaultParams }[] = Array.isArray(
+    HARDCODED_CONFIG.presets
+  )
+    ? HARDCODED_CONFIG.presets
+        .map((p: any) => ({ name: p?.name, params: cleanParams(p?.params) }))
+        .filter((p: any) => p.name)
+    : [];
+  const defaultViewOffset =
+    HARDCODED_CONFIG.viewOffset &&
+    typeof HARDCODED_CONFIG.viewOffset.x === 'number' &&
+    typeof HARDCODED_CONFIG.viewOffset.y === 'number'
+      ? HARDCODED_CONFIG.viewOffset
+      : null;
+
+  const builtInPresets = [
+    { name: 'default', params: defaultConfigParams },
+    ...configPresets.filter((p) => p.name !== 'default')
+  ];
+
+  const getStoredOffset = () => {
+    try {
+      const raw = localStorage.getItem(OFFSET_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.x === 'number' && typeof parsed.y === 'number') {
+          return parsed;
+        }
+      }
+    } catch (err) {
+      console.warn('[app] failed to load view offset', err);
+    }
+    return null;
+  };
+
+  $: presetOptions = [
+    ...builtInPresets,
+    ...savedPresets.filter((p) => !builtInPresets.some((b) => b.name === p.name))
+  ];
 
   onMount(() => {
     try {
@@ -31,6 +156,7 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object') {
+          hasStoredParams = true;
           params.set({ ...defaultParams, ...parsed });
         }
       }
@@ -43,6 +169,19 @@
       }
     } catch (err) {
       console.warn('[app] failed to load persisted params', err);
+    }
+
+    // Seed default config when no stored params found
+    if (!hasStoredParams && defaultConfigParams) {
+      params.set({ ...defaultConfigParams });
+    }
+    // Seed default view offset if none stored
+    if (!localStorage.getItem(OFFSET_STORAGE_KEY) && defaultViewOffset) {
+      try {
+        localStorage.setItem(OFFSET_STORAGE_KEY, JSON.stringify(defaultViewOffset));
+      } catch (err) {
+        console.warn('[app] failed to persist default view offset', err);
+      }
     }
 
     paramsUnsub = params.subscribe((p) => {
@@ -67,6 +206,7 @@
   });
 
   const onKey = (event: KeyboardEvent) => {
+    if (document.activeElement === presetNameInput) return;
     if (event.key.toLowerCase() === 'm') {
       showHud = !showHud;
       console.log('[app] toggle HUD via M', { showHud });
@@ -86,7 +226,7 @@
   };
 
   const loadPreset = (name: string) => {
-    const found = savedPresets.find((p) => p.name === name);
+    const found = presetOptions.find((p) => p.name === name);
     if (found) {
       params.set({ ...found.params });
     }
@@ -111,6 +251,53 @@
     }
   };
 
+  const exportConfig = () => {
+    const payload = {
+      params: $params,
+      presets: savedPresets,
+      viewOffset: getStoredOffset()
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: 'application/json'
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'yoni-mudra-config.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const onImportFile = async (event: Event) => {
+    const file = (event.currentTarget as HTMLInputElement).files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (parsed && typeof parsed === 'object') {
+        if (parsed.params && typeof parsed.params === 'object') {
+          params.set({ ...defaultParams, ...parsed.params });
+        }
+        if (Array.isArray(parsed.presets)) {
+          savedPresets = parsed.presets;
+          localStorage.setItem(PRESETS_KEY, JSON.stringify(savedPresets));
+        }
+        if (parsed.viewOffset && typeof parsed.viewOffset.x === 'number' && typeof parsed.viewOffset.y === 'number') {
+          localStorage.setItem(OFFSET_STORAGE_KEY, JSON.stringify(parsed.viewOffset));
+          console.log('[app] applied stored view offset (takes effect immediately when panning)');
+        }
+      }
+    } catch (err) {
+      console.warn('[app] failed to import config', err);
+    } finally {
+      (event.currentTarget as HTMLInputElement).value = '';
+    }
+  };
+
+  const triggerImport = () => {
+    importInput?.click();
+  };
+
 </script>
 
 <svelte:window on:keydown={onKey} />
@@ -129,24 +316,40 @@
           placeholder="Preset name"
           value={presetName}
           on:input={(e) => (presetName = e.currentTarget.value)}
+          bind:this={presetNameInput}
           style="flex:2; min-width: 140px;"
         />
         <button class="secondary" on:click={savePreset}>Save preset</button>
-        {#if savedPresets.length}
+        {#if presetOptions.length}
           <select
             bind:value={selectedPreset}
             on:change={handlePresetSelect}
             style="flex:2; min-width: 140px;"
           >
             <option value="">Load preset</option>
-            {#each savedPresets as p}
+            {#each presetOptions as p}
               <option value={p.name}>{p.name}</option>
             {/each}
           </select>
-          <button class="secondary" on:click={() => deletePreset(selectedPreset)} disabled={!selectedPreset}>
+          <button
+            class="secondary"
+            on:click={() => deletePreset(selectedPreset)}
+            disabled={!selectedPreset || builtInPresets.some((p) => p.name === selectedPreset)}
+          >
             Delete
           </button>
         {/if}
+      </div>
+      <div class="row" style="margin-bottom: 0.75rem; gap: 0.5rem; flex-wrap: wrap;">
+        <button class="secondary" on:click={exportConfig}>Export config</button>
+        <button class="secondary" on:click={triggerImport}>Import config</button>
+        <input
+          type="file"
+          accept="application/json"
+          bind:this={importInput}
+          on:change={onImportFile}
+          style="display:none"
+        />
       </div>
 
       <div class="control">
