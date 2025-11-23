@@ -94,6 +94,35 @@
       y: -0.9921336734274022
     }
   };
+  const HARDCODED_FOLLOW_DOT = {
+    name: 'follow the dot',
+    params: {
+      starSize: 0.15,
+      starIntensity: 0.4,
+      starRays: 1.5,
+      starPulse: 0.2,
+      streakStrength: 0.35,
+      enableRays: true,
+      raySize: -0.6,
+      eyeScale: 1.833,
+      starDensity: 29000,
+      starSpeed: 0.0001,
+      hueShift: 0.2,
+      blueDepth: 0.2,
+      blueNoiseScale: 4.2,
+      bluePatchiness: 0.034,
+      ringRadius: 0.38,
+      ringWidth: 0.17,
+      ringIntensity: 0.94,
+      ringPatchiness: 0.33,
+      tunnelFrequency: 8,
+      tunnelSpeed: 0.45,
+      tunnelStrength: 0.0,
+      exposure: 1.2,
+      glowLevel: 0.8,
+      colorSaturation: 0
+    }
+  };
 
   const cleanParams = (raw: Record<string, unknown> | null | undefined): typeof defaultParams => {
     const base = { ...defaultParams };
@@ -128,7 +157,8 @@
 
   const builtInPresets = [
     { name: 'default', params: defaultConfigParams },
-    ...configPresets.filter((p) => p.name !== 'default')
+    { name: HARDCODED_FOLLOW_DOT.name, params: cleanParams(HARDCODED_FOLLOW_DOT.params) },
+    ...configPresets.filter((p) => p.name !== 'default' && p.name !== HARDCODED_FOLLOW_DOT.name)
   ];
 
   const getStoredOffset = () => {
