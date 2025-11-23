@@ -130,9 +130,20 @@ export async function startVisualization(
   camera.position.set(0, 0, 5);
   camera.lookAt(0, 0, 0);
   const OFFSET_STORAGE_KEY = 'yoni-mudra-view-offset';
+  const BASE_PIXEL_AREA = 1920 * 1080;
+
+  const computeStarCount = () => {
+    const size = new THREE.Vector2();
+    renderer.getSize(size);
+    const area = Math.max(1, size.x * size.y);
+    return Math.max(
+      500,
+      Math.floor((currentParams.starDensity || 4000) * (area / BASE_PIXEL_AREA))
+    );
+  };
 
   const createStarfield = (): Starfield => {
-    const starCount = Math.max(500, Math.floor(currentParams.starDensity || 4000));
+    const starCount = computeStarCount();
     const positions = new Float32Array(starCount * 3);
     for (let i = 0; i < starCount; i++) {
       const idx = i * 3;
@@ -205,7 +216,7 @@ export async function startVisualization(
 
   let currentParams = get(paramsStore);
   let starfield = createStarfield();
-  let starCountCached = Math.floor(currentParams.starDensity || 2400);
+  let starCountCached = computeStarCount();
   let offset = new THREE.Vector2(0, 0);
   let isPanning = false;
   let lastPointer = new THREE.Vector2(0, 0);
@@ -247,13 +258,14 @@ export async function startVisualization(
     uniforms.exposure.value = p.exposure;
     uniforms.glowLevel.value = p.glowLevel;
     uniforms.eyeScale.value = p.eyeScale;
-    if (Math.floor(p.starDensity) !== starCountCached) {
-      // rebuild starfield on density change
+    const desiredCount = computeStarCount();
+    if (desiredCount !== starCountCached) {
+      // rebuild starfield on density or viewport change
       scene.remove(starfield.points);
       starfield.geometry.dispose();
       starfield.material.dispose();
       starfield = createStarfield();
-      starCountCached = Math.floor(p.starDensity);
+      starCountCached = desiredCount;
     }
     starfield.material.opacity = 0.4 + p.glowLevel * 0.35;
   };
@@ -316,6 +328,14 @@ export async function startVisualization(
   const onResize = () => {
     renderer.setSize(window.innerWidth, window.innerHeight);
     uniforms.resolution.value.set(window.innerWidth, window.innerHeight);
+    const desiredCount = computeStarCount();
+    if (desiredCount !== starCountCached) {
+      scene.remove(starfield.points);
+      starfield.geometry.dispose();
+      starfield.material.dispose();
+      starfield = createStarfield();
+      starCountCached = desiredCount;
+    }
   };
   window.addEventListener('resize', onResize);
 
