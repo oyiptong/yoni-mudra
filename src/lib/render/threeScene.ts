@@ -43,6 +43,7 @@ uniform float tunnelSpeed;
 uniform float tunnelStrength;
 uniform float exposure;
 uniform float glowLevel;
+uniform float colorSaturation;
 uniform vec2 viewOffset;
 
 // Simple hash
@@ -108,6 +109,8 @@ void main() {
 
   vec3 color = blue + starColor * star + ringColor + tunnelColor;
   color += glowLevel * 0.05;
+  float luma = dot(color, vec3(0.299, 0.587, 0.114));
+  color = mix(vec3(luma), color, colorSaturation);
   color = 1.0 - exp(-color * exposure);
   gl_FragColor = vec4(color, 1.0);
 }
@@ -206,7 +209,8 @@ export async function startVisualization(
     exposure: { value: 1 },
     glowLevel: { value: 0 },
     eyeScale: { value: 1 },
-    viewOffset: { value: new THREE.Vector2(0, 0) }
+    viewOffset: { value: new THREE.Vector2(0, 0) },
+    colorSaturation: { value: 1 }
   };
 
   const material = new THREE.ShaderMaterial({
@@ -262,6 +266,7 @@ export async function startVisualization(
     uniforms.exposure.value = p.exposure;
     uniforms.glowLevel.value = p.glowLevel;
     uniforms.eyeScale.value = p.eyeScale;
+    uniforms.colorSaturation.value = p.colorSaturation;
     const desiredCount = computeStarCount();
     if (desiredCount !== starCountCached) {
       // rebuild starfield on density or viewport change

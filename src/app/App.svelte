@@ -246,6 +246,18 @@
         />
       </div>
       <div class="control">
+        <label for="colorSaturation">Color saturation</label>
+        <input
+          id="colorSaturation"
+          type="range"
+          min="0.0"
+          max="1.0"
+          step="0.01"
+          value={$params.colorSaturation}
+          on:input={(e) => updateParams({ colorSaturation: toNumber(e) })}
+        />
+      </div>
+      <div class="control">
         <label for="starSpeed">Starfield motion</label>
         <input
           id="starSpeed"

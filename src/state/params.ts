@@ -25,6 +25,7 @@ export type VisualizationParams = {
   tunnelStrength: number;
   exposure: number;
   glowLevel: number;
+  colorSaturation: number;
 };
 
 export const defaultParams: VisualizationParams = {
@@ -51,7 +52,8 @@ export const defaultParams: VisualizationParams = {
   tunnelSpeed: 0.45,
   tunnelStrength: 0.01,
   exposure: 1.2,
-  glowLevel: 0.8
+  glowLevel: 0.8,
+  colorSaturation: 1.0
 };
 
 export const presets: Record<string, VisualizationParams> = {
@@ -163,6 +165,7 @@ export function lerpParams(a: VisualizationParams, b: VisualizationParams, t: nu
     tunnelSpeed: mix('tunnelSpeed'),
     tunnelStrength: mix('tunnelStrength'),
     exposure: mix('exposure'),
-    glowLevel: mix('glowLevel')
+    glowLevel: mix('glowLevel'),
+    colorSaturation: mix('colorSaturation')
   } satisfies VisualizationParams;
 }
