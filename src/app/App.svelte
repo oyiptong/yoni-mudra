@@ -261,6 +261,13 @@
     }
   };
 
+  const slugify = (name: string) =>
+    name
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'config';
+
   const exportConfig = () => {
     const payload = {
       params: $params,
@@ -273,7 +280,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'yoni-mudra-config.json';
+    a.download = `${slugify(presetName || 'yoni-mudra-config')}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };

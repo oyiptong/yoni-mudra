@@ -87,6 +87,7 @@ void main() {
   float streakLength = mix(0.05, 0.12, noise(vec2(angle * 5.0, time * 0.5)));
   float streaks = rays * (streakLength / (r + 0.02)) * streakStrength * enableRays;
   float star = (core + streaks) * starIntensity * (0.5 + raySize * 0.7);
+  star *= enableRays;
   star *= starMask;
   vec3 starColor = mix(vec3(0.95, 0.85, 0.55), vec3(0.35, 0.65, 0.95), hueShift);
 
