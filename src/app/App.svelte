@@ -5,7 +5,7 @@
   import { startVisualization, type VisualizationHandle } from '../lib/render/threeScene';
 
   let canvasEl: HTMLCanvasElement;
-  let showHud = true;
+  let showHud = false;
   let handle: VisualizationHandle | null = null;
   let paramsUnsub: (() => void) | null = null;
   let presetName = '';
@@ -29,6 +29,7 @@
   const STORAGE_KEY = 'yoni-mudra-params';
   const PRESETS_KEY = 'yoni-mudra-saved-presets';
   const OFFSET_STORAGE_KEY = 'yoni-mudra-view-offset';
+  const HUD_KEY = 'yoni-mudra-hud-visible';
 
   const HARDCODED_CONFIG = {
     params: {
@@ -152,6 +153,10 @@
 
   onMount(() => {
     try {
+      const hud = localStorage.getItem(HUD_KEY);
+      if (hud === 'true' || hud === 'false') {
+        showHud = hud === 'true';
+      }
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
@@ -209,6 +214,11 @@
     if (document.activeElement === presetNameInput) return;
     if (event.key.toLowerCase() === 'm') {
       showHud = !showHud;
+      try {
+        localStorage.setItem(HUD_KEY, String(showHud));
+      } catch (err) {
+        console.warn('[app] failed to persist hud state', err);
+      }
       console.log('[app] toggle HUD via M', { showHud });
     }
   };
