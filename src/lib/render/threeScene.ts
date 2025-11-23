@@ -78,13 +78,14 @@ void main() {
   blue *= depth * blueMask;
 
   // Starburst
-  float raysA = sin(angle * (8.0 + starRays * 12.0) + time * (1.2 + starPulse * 0.8)) * 0.5 + 0.5;
-  float raysB = sin(angle * (4.0 + starRays * 6.0) - time * 0.8) * 0.5 + 0.5;
+  float raysA = sin(angle * (6.0 + starRays * 8.0) + time * (1.2 + starPulse * 0.6)) * 0.1 + 0.5;
+  float raysB = sin(angle * (3.0 + starRays * 4.0) - time * 0.8) * 0.1 + 0.5;
   float rays = (raysA * raysB) * enableRays;
   float core = 0.05 / (r + 0.01);
   float maxStarR = max(0.001, (ringRadius - ringWidth * 0.3) * (0.6 + raySize * 0.8));
   float starMask = 1.0 - smoothstep(maxStarR * 0.55, maxStarR, r);
-  float streaks = rays * (0.08 / (r + 0.02)) * streakStrength * enableRays;
+  float streakLength = mix(0.05, 0.12, noise(vec2(angle * 5.0, time * 0.5)));
+  float streaks = rays * (streakLength / (r + 0.02)) * streakStrength * enableRays;
   float star = (core + streaks) * starIntensity * (0.5 + raySize * 0.7);
   star *= starMask;
   vec3 starColor = mix(vec3(0.95, 0.85, 0.55), vec3(0.35, 0.65, 0.95), hueShift);

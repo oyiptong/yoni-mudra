@@ -30,7 +30,7 @@ export type VisualizationParams = {
 export const defaultParams: VisualizationParams = {
   starSize: 0.35,
   starIntensity: 0.9,
-  starRays: 0.2,
+  starRays: 0.15,
   starPulse: 0.9,
   streakStrength: 0.35,
   enableRays: true,
