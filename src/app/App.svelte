@@ -191,7 +191,7 @@
           id="ringPatchiness"
           type="range"
           min="0.0"
-          max="1.2"
+          max="0.7"
           step="0.01"
           value={$params.ringPatchiness}
           on:input={(e) => updateParams({ ringPatchiness: toNumber(e) })}
