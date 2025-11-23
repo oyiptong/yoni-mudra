@@ -227,22 +227,10 @@
           id="bluePatchiness"
           type="range"
           min="0.0"
-          max="1.0"
-          step="0.01"
+          max="0.2"
+          step="0.001"
           value={$params.bluePatchiness}
           on:input={(e) => updateParams({ bluePatchiness: toNumber(e) })}
-        />
-      </div>
-      <div class="control">
-        <label for="blueDiameter">Blue diameter</label>
-        <input
-          id="blueDiameter"
-          type="range"
-          min="0.6"
-          max="1.4"
-          step="0.01"
-          value={$params.blueDiameter}
-          on:input={(e) => updateParams({ blueDiameter: toNumber(e) })}
         />
       </div>
       <div class="control">

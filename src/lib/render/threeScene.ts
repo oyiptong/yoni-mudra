@@ -33,7 +33,6 @@ uniform float hueShift;
 uniform float blueDepth;
 uniform float blueNoiseScale;
 uniform float bluePatchiness;
-uniform float blueDiameter;
 uniform float ringRadius;
 uniform float ringWidth;
 uniform float ringIntensity;
@@ -75,7 +74,7 @@ void main() {
   float depth = mix(0.05, blueDepth, cloud);
   vec3 blue = vec3(0.0, 0.0, 0.22) * depth + vec3(0.0, 0.0, 0.28) * depth * cloud;
   float innerRing = max(0.0001, ringRadius - ringWidth);
-  float blueMask = 1.0 - smoothstep(innerRing - 0.06 * blueDiameter, innerRing * blueDiameter, r);
+  float blueMask = 1.0 - smoothstep(innerRing - 0.06 * 1.4, innerRing * 1.4, r);
   blue *= depth * blueMask;
 
   // Starburst
@@ -198,7 +197,6 @@ export async function startVisualization(
     blueDepth: { value: 0 },
     blueNoiseScale: { value: 0 },
     bluePatchiness: { value: 0 },
-    blueDiameter: { value: 1 },
     ringRadius: { value: 0 },
     ringWidth: { value: 0 },
     ringIntensity: { value: 0 },
@@ -255,7 +253,6 @@ export async function startVisualization(
     uniforms.blueDepth.value = p.blueDepth;
     uniforms.blueNoiseScale.value = p.blueNoiseScale;
     uniforms.bluePatchiness.value = p.bluePatchiness;
-    uniforms.blueDiameter.value = p.blueDiameter;
     uniforms.ringRadius.value = p.ringRadius;
     uniforms.ringWidth.value = p.ringWidth;
     uniforms.ringIntensity.value = p.ringIntensity;

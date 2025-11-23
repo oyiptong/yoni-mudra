@@ -12,7 +12,6 @@ export type VisualizationParams = {
   blueDepth: number;
   blueNoiseScale: number;
   bluePatchiness: number;
-  blueDiameter: number;
   eyeScale: number;
   starDensity: number;
   starSpeed: number;
@@ -43,7 +42,6 @@ export const defaultParams: VisualizationParams = {
   blueDepth: 1.15,
   blueNoiseScale: 4.2,
   bluePatchiness: 0.35,
-  blueDiameter: 1.0,
   ringRadius: 0.38,
   ringWidth: 0.22,
   ringIntensity: 1.0,
@@ -65,7 +63,6 @@ export const presets: Record<string, VisualizationParams> = {
     ringPatchiness: 0.35,
     tunnelSpeed: 0.25,
     bluePatchiness: 0.25,
-    blueDiameter: 0.9,
     starDensity: 4000,
     starSpeed: 0.006,
     hueShift: 0.18,
@@ -82,7 +79,6 @@ export const presets: Record<string, VisualizationParams> = {
     starDensity: 6000,
     starSpeed: 0.012,
     bluePatchiness: 0.45,
-    blueDiameter: 1.05,
     ringIntensity: 1.05,
     ringPatchiness: 0.72,
     tunnelFrequency: 10.0,
@@ -102,7 +98,6 @@ export const presets: Record<string, VisualizationParams> = {
     raySize: 0.7,
     eyeScale: 1.25,
     bluePatchiness: 0.3,
-    blueDiameter: 0.85,
     starDensity: 5000,
     starSpeed: 0.008
   },
@@ -121,7 +116,6 @@ export const presets: Record<string, VisualizationParams> = {
     tunnelSpeed: 0.5,
     tunnelStrength: 0.006,
     bluePatchiness: 0.35,
-    blueDiameter: 0.95,
     starDensity: 5000,
     starSpeed: 0.01,
     hueShift: 0.08
