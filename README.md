@@ -1,5 +1,5 @@
 # Yoni Mudra Spiritual Eye Visualizer  
-A WebGPU meditation on the spiritual eye.
+A WebGL meditation on the spiritual eye.
 
 ---
 
@@ -16,7 +16,7 @@ It simply gives form to some of the inner patterns I have observed:
 - patches of gold that gather into a halo or ring  
 - slow rotation, subtle scintillation, and a sense of inward depth
 
-These elements are rendered in real time through WebGPU, shaders, and a minimal interface.
+These elements are rendered in real time through WebGL (Three.js), shaders, and a minimal interface.
 
 ---
 
@@ -35,10 +35,9 @@ that have arisen in my own inward practice.
 
 ## Technology
 
-- WebGPU for high-performance rendering  
-- Three.js with WebGPU support  
+- Three.js with WebGL renderer
 - Svelte for UI and parameter controls  
-- WGSL shaders for glow, diffusion, and procedural texture
+- Custom fragment shader for glow, diffusion, and procedural texture (in `threeScene.ts`)
 
 The application is entirely client-side and deployable as a static website.
 
